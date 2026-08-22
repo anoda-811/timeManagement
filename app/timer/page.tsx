@@ -145,7 +145,8 @@ export default function TimerPage() {
     <div className="flex flex-1 flex-col px-4 py-8">
       <PageHeader backHref="/setup" backLabel="← 設定" />
 
-      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center gap-10">
+      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center">
+        <div className="flex w-full -translate-y-10 flex-col items-center gap-10">
         {finished ? (
           <div className="flex flex-col items-center gap-6 text-center">
             <p className="text-3xl font-bold tracking-tight">お疲れさまでした！</p>
@@ -277,6 +278,7 @@ export default function TimerPage() {
             </label>
           </>
         )}
+        </div>
       </main>
     </div>
   );
