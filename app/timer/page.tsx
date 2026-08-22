@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import CircularTimer from "@/components/CircularTimer";
 import PageHeader from "@/components/PageHeader";
 import { loadSession, saveSession, saveSetupDraft } from "@/lib/storage";
+import { playCorrectSound, playFinishSound } from "@/lib/sounds";
 import type { SessionConfig } from "@/lib/types";
 
 export default function TimerPage() {
@@ -16,6 +17,7 @@ export default function TimerPage() {
   const [isRunning, setIsRunning] = useState(true);
   const [finished, setFinished] = useState(false);
   const taskIndexRef = useRef(0);
+  const prevRemainingRef = useRef<number | null>(null);
 
   useEffect(() => {
     taskIndexRef.current = taskIndex;
@@ -54,6 +56,8 @@ export default function TimerPage() {
   const advanceTask = useCallback(() => {
     if (!config) return;
 
+    playFinishSound();
+
     const idx = taskIndexRef.current;
     const isLast = idx >= config.tasks.length - 1;
 
@@ -90,6 +94,22 @@ export default function TimerPage() {
       advanceTask();
     }
   }, [remainingSeconds, isRunning, finished, config, advanceTask]);
+
+  useEffect(() => {
+    prevRemainingRef.current = null;
+  }, [taskIndex]);
+
+  useEffect(() => {
+    if (!isRunning || finished) return;
+
+    const prev = prevRemainingRef.current;
+    prevRemainingRef.current = remainingSeconds;
+
+    if (prev === null) return;
+    if (remainingSeconds >= 1 && remainingSeconds <= 3 && remainingSeconds < prev) {
+      playCorrectSound();
+    }
+  }, [remainingSeconds, isRunning, finished]);
 
   const canGoBack = !finished && (taskIndex > 0 || (config?.loop ?? false));
 
