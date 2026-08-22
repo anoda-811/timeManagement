@@ -109,6 +109,11 @@ export default function TimerPage() {
     setRemainingSeconds(config.tasks[prev].durationSeconds);
   }, [config, finished]);
 
+  const restartCurrentTask = useCallback(() => {
+    if (!config || finished || !currentTask) return;
+    setRemainingSeconds(currentTask.durationSeconds);
+  }, [config, finished, currentTask]);
+
   const toggleLoop = () => {
     if (!config) return;
     const updated = { ...config, loop: !config.loop };
@@ -187,9 +192,14 @@ export default function TimerPage() {
                     </button>
                   )}
                 </div>
-                <p className="text-center text-3xl font-bold tracking-tight text-white">
+                <button
+                  type="button"
+                  onClick={restartCurrentTask}
+                  aria-label="現在のタスクを最初からやり直す"
+                  className="text-center text-3xl font-bold tracking-tight text-white transition-opacity hover:opacity-80"
+                >
                   {currentTask.title}
-                </p>
+                </button>
                 <div className="flex items-baseline self-center">
                   {nextTask ? (
                     <button
@@ -238,9 +248,6 @@ export default function TimerPage() {
               </div>
               <p className="mt-3 text-center text-xs tracking-wide text-muted-dim">
                 {taskIndex + 1} / {config.tasks.length}
-                {canSkip && (
-                  <span className="ml-2 text-muted-dim">· 前後のタスクをタップで移動</span>
-                )}
               </p>
             </div>
 
